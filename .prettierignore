@@ -1,0 +1,6 @@
+node_modules
+dist
+.vercel
+coverage
+package-lock.json
+docs/RENCANA-AVANBOARD-V6-rev3.md

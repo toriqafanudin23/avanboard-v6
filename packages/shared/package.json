@@ -1,0 +1,21 @@
+{
+  "name": "@avanboard/shared",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts",
+    "./limits": "./src/limits.ts",
+    "./board": "./src/board.ts",
+    "./auth": "./src/auth.ts",
+    "./embed": "./src/embed.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "zod": "4.1.12"
+  }
+}

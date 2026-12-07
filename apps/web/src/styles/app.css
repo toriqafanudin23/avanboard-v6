@@ -1,0 +1,64 @@
+/*
+ * SATU-SATUNYA berkas gaya milik proyek (rencana bagian 7).
+ * Token hanya di @theme. Semua gaya komponen = kelas utilitas di TSX.
+ * Dilarang: !important, @apply, @layer buatan, z-index angka, warna di luar token.
+ * CSS vendor (KaTeX, JSXGraph) diimpor di sini saat Fase 4, mis.:
+ *   @import 'katex/dist/katex.min.css' layer(vendor);
+ */
+@import 'tailwindcss';
+
+@theme {
+  /* warna merek; aksen = slate (ADR 0001) */
+  --color-brand: #f9e000;
+  --color-accent: #475569;
+  --color-accent-fg: #f8fafc;
+  --color-danger: #dc1f37;
+
+  /* permukaan: nilainya digeser oleh data-tone */
+  --color-paper: var(--tone-paper);
+  --color-ink: var(--tone-ink);
+  --color-grid: var(--tone-grid);
+
+  /* font: tumpukan sistem dulu; font sendiri + lisensinya menyusul */
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* ukuran kontrol */
+  --spacing-btn: 2.75rem;
+  --spacing-pill: 3.375rem;
+  --radius-btn: 0.75rem;
+
+  /* gerak (pakai: duration-(--duration-fast)) */
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --duration-slow: 300ms;
+
+  /* skala z-index, satu sumber (pakai: z-(--z-dialog)) */
+  --z-board: 0;
+  --z-float: 10;
+  --z-notice: 20;
+  --z-panel: 30;
+  --z-dialog: 40;
+  --z-update: 50;
+  --z-toast: 60;
+  --z-tooltip: 70;
+}
+
+:root {
+  --tone-paper: #ffffff;
+  --tone-ink: #111111;
+  --tone-grid: #d7dae2;
+}
+[data-tone='dark'] {
+  --tone-paper: #0b0b0c;
+  --tone-ink: #f4f4f5;
+  --tone-grid: #393e49;
+}
+[data-tone='green'] {
+  --tone-paper: #285a43;
+  --tone-ink: #e6efe9;
+  --tone-grid: #457861;
+}
+
+@custom-variant coarse (@media (pointer: coarse));
+@custom-variant tone-dark (&:where([data-tone='dark'], [data-tone='dark'] *));
+@custom-variant large-ui (&:where([data-ui='large'], [data-ui='large'] *));

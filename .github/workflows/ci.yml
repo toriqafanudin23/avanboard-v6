@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: avanboard
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      MIGRATE_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/avanboard
+      TEST_DATABASE_URL: postgresql://avan_app:ci-app-password@localhost:5432/avanboard
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run typecheck
+      - name: Siapkan DB uji (role + migrasi dari nol)
+        run: |
+          psql "$MIGRATE_DATABASE_URL" -v app_password=ci-app-password -f apps/api/db/setup/roles.sql
+          npm run migrate
+      - run: npm test
+      - run: npm run check:css
+      - run: npm run check:structure
+      - run: npm run build
+      - name: Pasang Chromium untuk e2e
+        run: npx playwright install --with-deps chromium
+        working-directory: apps/web
+      - run: npm run e2e -w @avanboard/web
