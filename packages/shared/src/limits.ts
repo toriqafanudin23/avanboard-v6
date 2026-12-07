@@ -29,6 +29,12 @@ export const AUTH_LIMITS = {
   challengesPerIpPerHour: 20,
   sessionSlidingDays: 30,
   sessionAbsoluteDays: 90,
+  /** Tebakan kode dan buka tautan per IP per jam (di luar batas per tantangan). */
+  verifyCodePerIpPerHour: 30,
+  verifyLinkPerIpPerHour: 30,
+  peekLinkPerIpPerHour: 60,
+  /** Sesi hanya diperpanjang bila terakhir dilihat lebih lama dari ini. */
+  sessionTouchMinutes: 60,
 } as const;
 
 export const BOARD_SCHEMA_VERSION = 1 as const;

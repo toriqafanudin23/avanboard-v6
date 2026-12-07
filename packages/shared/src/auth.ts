@@ -26,3 +26,16 @@ export const peekLinkBody = z.object({ token: linkToken });
 export const verifyLinkBody = z.object({ token: linkToken });
 
 export type StartBody = z.infer<typeof startBody>;
+
+export const sessionIdParams = z.object({ id: z.uuid() });
+export type VerifyCodeBody = z.infer<typeof verifyCodeBody>;
+
+/** Bentuk jawaban API; klien memvalidasi jawaban dengan skema ini. */
+export const sessionUser = z.object({
+  id: z.uuid(),
+  email: z.string(),
+  name: z.string(),
+});
+export const userResponse = z.object({ user: sessionUser });
+export const peekLinkResponse = z.object({ email: z.string() });
+export type SessionUserDto = z.infer<typeof sessionUser>;

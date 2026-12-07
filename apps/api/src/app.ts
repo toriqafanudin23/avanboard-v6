@@ -8,6 +8,7 @@ import { noStore } from './middleware/noStore';
 import { originGuard } from './middleware/originGuard';
 import { requestId } from './middleware/requestId';
 import { requestLog } from './middleware/requestLog';
+import { authRouter } from './modules/auth/auth.routes';
 import { healthRouter } from './modules/health/health.routes';
 import { jobsRouter } from './modules/jobs/jobs.routes';
 import type { Mailer } from './modules/mail/mailer';
@@ -17,6 +18,8 @@ export interface Deps {
   db: Db;
   mailer: Mailer;
   logger: Logger;
+  /** Jam; hanya untuk tes. Bawaan: waktu sekarang. */
+  now?: () => Date;
 }
 
 /** Susunan middleware (rencana 9.2). Tidak ada keadaan di memori; tidak ada CORS (satu asal). */
@@ -41,6 +44,7 @@ export function createApp(deps: Deps): Express {
 
   const api = express.Router();
   api.use(healthRouter(db));
+  api.use('/auth', authRouter(deps));
   api.use('/jobs', jobsRouter(deps));
   app.use('/api', api);
 

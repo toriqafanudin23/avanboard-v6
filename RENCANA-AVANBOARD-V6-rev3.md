@@ -5,6 +5,26 @@
 - **Status:** siap dikerjakan; sisa pertanyaan kecil di [bagian 17](#17-keputusan-dan-pertanyaan-sisa)
 - **Tujuan:** papan tulis matematika yang **cepat**, **aman**, dan **mudah dirawat**: satu sumber gaya (Tailwind), backend **Express + TypeScript**, database **PostgreSQL di Supabase**, **login tanpa sandi** (tautan atau kode 6 digit lewat email, via Nodemailer), **web dan API di Vercel pada satu domain**, analitik **Vercel Web Analytics**, dan **tanpa fitur AI**.
 
+## Status pengerjaan (diperbarui 7 Des 2026)
+
+**Legenda:** `[x]` = sudah ada di kode. `[ ]` = belum ada, atau baru bisa dibuktikan saat rilis. Tidak ada butir yang
+ditandai *lulus*: `npm install`, `npm run check`, dan seluruh tes **belum pernah dijalankan** pada kode ini
+(hanya cek sintaks, `check-css`, `check-structure`, dan uji SQL di Postgres lokal).
+Daftar periksa rilis (13.4) sengaja dibiarkan kosong: itu bukti, bukan keberadaan kode.
+
+| Fase | Kode | Terbukti |
+|---|---|---|
+| 0 Fondasi | ada (sisa: font Atkinson, akun Supabase/Vercel/Gmail, uji deploy) | belum |
+| 1 Masuk tanpa sandi | API, email id/en, `/masuk`, `/masuk/tautan`, penjaga rute, cleanup | belum |
+| 2 sampai 6, pasca-rilis | belum disentuh | belum |
+
+Menyimpang dari rencana di Fase 1: jeda kirim ulang 60 dtk hanya untuk peramban pemegang cookie `lc`;
+5 tebakan salah mematikan tautan juga; tautan tak berlaku dijawab `410 LINK_INVALID`.
+Rincian: `docs/fase-0-selesai.md` dan `docs/fase-1-status.md`.
+
+Langkah berikut yang paling menentukan: `npm install && npm run format && npm run check`, lalu tes auth dengan
+`TEST_DATABASE_URL`.
+
 ## Perubahan revisi 3
 
 | Sebelumnya | Sekarang | Akibat |
@@ -650,45 +670,45 @@ Catatan jujur: kode email tetap bisa dipancing (phishing). Kunci sandi/passkey (
 
 ### 11.2 Akun dan sesi
 
-- [ ] Tidak ada sandi disimpan di mana pun.
-- [ ] Halaman "Perangkat saya": lihat dan cabut sesi; keluar dari semua perangkat.
-- [ ] Hapus akun (`DELETE /auth/me`) dengan konfirmasi ulang lewat tantangan email baru; papan milik pengguna dihapus atau dipindahkan sesuai pilihan yang jelas di UI.
-- [ ] Perubahan email akun (bila nanti ada) memakai tantangan ke email **baru** dan pemberitahuan ke email lama.
-- [ ] Perbandingan rahasia dengan `crypto.timingSafeEqual`.
-- [ ] Pepper dan rahasia lain hanya di variabel lingkungan Vercel (Production dan Preview terpisah).
-- [ ] Cookie `__Host-` mensyaratkan `Secure`: di `vercel dev` (http) pakai nama cadangan tanpa prefix **hanya** saat `NODE_ENV=development`.
+- [x] Tidak ada sandi disimpan di mana pun.
+- [ ] Halaman "Perangkat saya": lihat dan cabut sesi; keluar dari semua perangkat. *(API daftar dan cabut sesi ada; UI dan "keluar dari semua perangkat" belum)*
+- [ ] Hapus akun (`DELETE /auth/me`) dengan konfirmasi ulang lewat tantangan email baru; papan milik pengguna dihapus atau dipindahkan sesuai pilihan yang jelas di UI. *(belum)*
+- [ ] Perubahan email akun (bila nanti ada) memakai tantangan ke email **baru** dan pemberitahuan ke email lama. *(belum)*
+- [x] Perbandingan rahasia dengan `crypto.timingSafeEqual`. *(`bufferEqual` dan `secureEqual`; belum diuji di mesin pengembang)*
+- [ ] Pepper dan rahasia lain hanya di variabel lingkungan Vercel (Production dan Preview terpisah). *(kode hanya membaca env; pengisian di Vercel belum)*
+- [x] Cookie `__Host-` mensyaratkan `Secure`: di `vercel dev` (http) pakai nama cadangan tanpa prefix **hanya** saat `NODE_ENV=development`. *(belum diuji di mesin pengembang)*
 
 ### 11.3 Permintaan dan akses
 
-- [ ] CSRF: `SameSite=Lax` + pemeriksaan `Origin` dan `Sec-Fetch-Site` untuk `POST/PUT/PATCH/DELETE`; permintaan bersesi tanpa kedua header ditolak.
-- [ ] Otorisasi di **satu tempat** (`authorize(user, board, aksi)`), dites tabel-tabel untuk `owner/editor/viewer/anonim`.
-- [ ] Papan tanpa akses dijawab **404**, bukan 403.
-- [ ] Tautan lihat-saja: `/s/:token`, token acak ≥ 192 bit, dapat dicabut, `X-Robots-Tag: noindex`, `Referrer-Policy: no-referrer`.
-- [ ] Ukuran badan dibatasi per jalur.
-- [ ] Hindari `req.body` tanpa validasi; tidak ada `eval`, `child_process` dari masukan.
+- [x] CSRF: `SameSite=Lax` + pemeriksaan `Origin` dan `Sec-Fetch-Site` untuk `POST/PUT/PATCH/DELETE`; permintaan bersesi tanpa kedua header ditolak. *(belum diuji di mesin pengembang)*
+- [ ] Otorisasi di **satu tempat** (`authorize(user, board, aksi)`), dites tabel-tabel untuk `owner/editor/viewer/anonim`. *(menunggu papan (Fase 2))*
+- [ ] Papan tanpa akses dijawab **404**, bukan 403. *(Fase 2)*
+- [ ] Tautan lihat-saja: `/s/:token`, token acak ≥ 192 bit, dapat dicabut, `X-Robots-Tag: noindex`, `Referrer-Policy: no-referrer`. *(header untuk `/s/*` sudah di `vercel.json`; rute belum (Fase 3))*
+- [ ] Ukuran badan dibatasi per jalur. *(baru batas global 256 KB; per jalur menyusul)*
+- [x] Hindari `req.body` tanpa validasi; tidak ada `eval`, `child_process` dari masukan. *(`validateBody`, larangan `no-eval`; belum diuji di mesin pengembang)*
 
 ### 11.4 Frontend dan berkas
 
-- [ ] **CSP** (header lewat `vercel.json`, bukan `<meta>`):
+- [x] **CSP** (header lewat `vercel.json`, bukan `<meta>`): *(di `vercel.json`; belum diuji di Vercel)*
   `default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; worker-src 'self' blob:; img-src 'self' data: blob: <host-storage>; font-src 'self'; connect-src 'self' <host-storage>; frame-src https://www.youtube-nocookie.com https://player.vimeo.com https://drive.google.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'`
   Sesuaikan host di Fase 0. **Keputusan:** `style-src-attr 'unsafe-inline'` dipakai karena KaTeX menghasilkan atribut `style` inline lewat HTML (CSSOM tidak cukup); risikonya rendah karena hanya atribut, sedangkan `<style>` dan skrip tetap `'self'`. `worker-src 'self' blob:` untuk pdf.js dan service worker. Uji bahwa skrip Vercel Web Analytics tetap jalan (8.6).
-- [ ] Header lain: HSTS (dengan `includeSubDomains` setelah uji), `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy: same-origin`.
-- [ ] Satu pintu untuk HTML rumus: komponen `<Math>`; KaTeX `trust: false`; `dangerouslySetInnerHTML` di tempat lain diblokir ESLint.
-- [ ] Parser rumus: hanya simpul dan fungsi daftar putih; tanpa `evaluate`, `import`, `createUnit`; batas panjang dan kedalaman ekspresi.
-- [ ] `iframe` lampiran: host daftar putih (klien **dan** server), `sandbox` seminimal mungkin, `referrerpolicy`, tidak pernah `allow-same-origin` bersama `allow-scripts` untuk asal yang sama dengan aplikasi.
-- [ ] Tidak ada rahasia di bundel (`VITE_*` hanya alamat publik).
-- [ ] **Berkas besar tidak melewati fungsi:** unggah gambar/PDF langsung ke Supabase Storage lewat URL bertanda tangan berumur pendek (fungsi hanya membuat URL); baca juga lewat URL bertanda tangan.
-- [ ] Tipe berkas dicek dari isi setelah unggah, nama diganti id acak, **tidak menerima SVG unggahan**.
+- [x] Header lain: HSTS (dengan `includeSubDomains` setelah uji), `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy: same-origin`. *(di `vercel.json`; HSTS belum `includeSubDomains`)*
+- [ ] Satu pintu untuk HTML rumus: komponen `<Math>`; KaTeX `trust: false`; `dangerouslySetInnerHTML` di tempat lain diblokir ESLint. *(Fase 4)*
+- [ ] Parser rumus: hanya simpul dan fungsi daftar putih; tanpa `evaluate`, `import`, `createUnit`; batas panjang dan kedalaman ekspresi. *(Fase 4)*
+- [ ] `iframe` lampiran: host daftar putih (klien **dan** server), `sandbox` seminimal mungkin, `referrerpolicy`, tidak pernah `allow-same-origin` bersama `allow-scripts` untuk asal yang sama dengan aplikasi. *(Fase 5)*
+- [x] Tidak ada rahasia di bundel (`VITE_*` hanya alamat publik). *(tidak ada `VITE_*` di kode)*
+- [ ] **Berkas besar tidak melewati fungsi:** unggah gambar/PDF langsung ke Supabase Storage lewat URL bertanda tangan berumur pendek (fungsi hanya membuat URL); baca juga lewat URL bertanda tangan. *(Fase 5)*
+- [ ] Tipe berkas dicek dari isi setelah unggah, nama diganti id acak, **tidak menerima SVG unggahan**. *(Fase 5)*
 
 ### 11.5 Operasional
 
-- [ ] Rahasia hanya di variabel lingkungan Vercel; `gitleaks` di CI dan pre-commit.
-- [ ] `npm audit`, `eslint-plugin-security` di CI; pembaruan dependensi dengan jeda.
-- [ ] Log tanpa kode, token, email lengkap, atau isi papan; ID permintaan untuk penelusuran.
-- [ ] Cadangan DB terjadwal + **uji pemulihan** sebelum rilis.
-- [ ] `SECURITY.md` berisi cara melapor celah.
-- [ ] Pratinjau (Preview) memakai proyek Supabase **terpisah** dari Production.
-- [ ] Pelacakan galat: pilih satu (mis. Sentry paket gratis) atau andalkan log Vercel; putuskan di Fase 6.
+- [ ] Rahasia hanya di variabel lingkungan Vercel; `gitleaks` di CI dan pre-commit. *(`gitleaks` ada di CI; pre-commit belum)*
+- [x] `npm audit`, `eslint-plugin-security` di CI; pembaruan dependensi dengan jeda. *(di `security.yml`; belum pernah jalan)*
+- [x] Log tanpa kode, token, email lengkap, atau isi papan; ID permintaan untuk penelusuran. *(pino `redact`; email dev hanya dicetak saat `NODE_ENV=development`)*
+- [ ] Cadangan DB terjadwal + **uji pemulihan** sebelum rilis. *(belum)*
+- [x] `SECURITY.md` berisi cara melapor celah.
+- [ ] Pratinjau (Preview) memakai proyek Supabase **terpisah** dari Production. *(belum)*
+- [ ] Pelacakan galat: pilih satu (mis. Sentry paket gratis) atau andalkan log Vercel; putuskan di Fase 6. *(Fase 6)*
 
 ---
 
@@ -799,14 +819,14 @@ Hal yang harus diuji di Fase 0 (bukan diasumsikan):
 
 - [ ] Migrasi diterapkan; uji pemulihan cadangan berhasil.
 - [ ] Email masuk tiba dalam beberapa detik di Gmail, Outlook, Yahoo, dan email sekolah; tidak masuk spam; SPF/DKIM/DMARC lulus.
-- [ ] Kode dan tautan sama-sama berhasil; keduanya tidak bisa dipakai dua kali; 5 tebakan salah mematikan tantangan.
-- [ ] Halaman konfirmasi tautan menampilkan email tujuan; `peek-link` tidak membuat tautan hangus; permintaan baru tidak membatalkan kode lama.
+- [ ] Kode dan tautan sama-sama berhasil; keduanya tidak bisa dipakai dua kali; 5 tebakan salah mematikan tantangan. *(kode dan tes ditulis; belum dijalankan)*
+- [ ] Halaman konfirmasi tautan menampilkan email tujuan; `peek-link` tidak membuat tautan hangus; permintaan baru tidak membatalkan kode lama. *(kode dan tes ditulis; belum dijalankan)*
 - [ ] Paket Vercel Pro (dan Supabase berbayar) aktif bila dipakai lembaga/komersial.
 - [ ] CSP aktif tanpa galat di konsol pada semua rute (termasuk skrip analitik).
 - [ ] Analitik tidak mencatat token `/s/...` atau id papan (uji di dasbor dengan tautan lihat-saja sungguhan).
 - [ ] Anggaran bundel terpenuhi; Lighthouse (mobile) ≥ 90 pada landing.
 - [ ] `check-css`, tes, dan pemindaian keamanan hijau.
-- [ ] `LICENSE` (MIT) ada; lisensi font disertakan.
+- [ ] `LICENSE` (MIT) ada; lisensi font disertakan. *(`LICENSE` ada; lisensi font belum)*
 - [ ] Privasi dan Syarat: tidak menyebut AI/Gemini; menyebut Vercel Web Analytics, Supabase, dan penyedia email; cek kewajiban UU Pelindungan Data Pribadi (pengguna di Indonesia, murid kemungkinan di bawah umur).
 - [ ] `.env` tidak ada di riwayat git (`gitleaks` bersih).
 
@@ -862,20 +882,20 @@ Hal yang harus diuji di Fase 0 (bukan diasumsikan):
 
 ### Fase 0: Fondasi (4 sampai 6 hari)
 
-- Repo, workspaces, `.nvmrc`, `.npmrc`, `.editorconfig`, **`LICENSE` (MIT)**.
-- `packages/shared`: kerangka skema Zod dan batas.
-- `apps/web`: Vite + React + TS strict + Tailwind, **`app.css` dan semua pagar CSS (7.6)**, ESLint, Prettier, Vitest, Playwright, kerangka i18n, pembungkus analitik + tesnya.
-- `apps/api`: Express 5 + TS, config zod, pino, helmet, `/healthz` dan `/readyz`, Kysely, `node-pg-migrate`, pembatas laju Postgres.
-- **Vercel:** satu proyek, `vercel.json` (Services + header + CSP), domain, variabel lingkungan, region `sin1`; uji semua butir di 13.3 (termasuk ketersediaan di Hobby dan perilaku jeda Supabase).
-- Supabase dev dan staging + role `avan_app` + pooler transaksi; uji koneksi dari fungsi Vercel.
-- CI hijau (kosong tapi lengkap); akun Gmail khusus + Sandi Aplikasi disiapkan; uji kirim dari fungsi Vercel.
-- **Selesai bila:** `npm run check` hijau; pratinjau Vercel menampilkan halaman kosong ber-CSP tanpa galat; `/api/readyz` menjawab dari DB di produksi; skrip analitik tidak diblokir CSP.
+- [x] Repo, workspaces, `.nvmrc`, `.npmrc`, `.editorconfig`, **`LICENSE` (MIT)**.
+- [x] `packages/shared`: kerangka skema Zod dan batas.
+- [x] `apps/web`: Vite + React + TS strict + Tailwind, **`app.css` dan semua pagar CSS (7.6)**, ESLint, Prettier, Vitest, Playwright, kerangka i18n, pembungkus analitik + tesnya. *(`check-css` dan `check-structure` bersih; lint, tipe, tes belum dijalankan)*
+- [x] `apps/api`: Express 5 + TS, config zod, pino, helmet, `/healthz` dan `/readyz`, Kysely, `node-pg-migrate`, pembatas laju Postgres. *(belum diuji di mesin pengembang)*
+- [ ] **Vercel:** satu proyek, `vercel.json` (Services + header + CSP), domain, variabel lingkungan, region `sin1`; uji semua butir di 13.3 (termasuk ketersediaan di Hobby dan perilaku jeda Supabase). *(`vercel.json` ada; uji di Vercel belum)*
+- [ ] Supabase dev dan staging + role `avan_app` + pooler transaksi; uji koneksi dari fungsi Vercel. *(skrip `roles.sql` dan panduan ada; akun belum)*
+- [ ] CI hijau (kosong tapi lengkap); akun Gmail khusus + Sandi Aplikasi disiapkan; uji kirim dari fungsi Vercel. *(`ci.yml` dan `security.yml` ada; belum pernah jalan; Gmail belum)*
+- [ ] **Selesai bila:** `npm run check` hijau; pratinjau Vercel menampilkan halaman kosong ber-CSP tanpa galat; `/api/readyz` menjawab dari DB di produksi; skrip analitik tidak diblokir CSP. *(belum terbukti)*
 
 ### Fase 1: Masuk tanpa sandi (1 sampai 1,5 minggu)
 
-- `login_challenges`, `sessions`, `rate_limits`; endpoint `start`, `verify-code`, `peek-link`, `verify-link`, `logout`, `me`, `sessions`.
-- Email masuk (id/en) lewat Nodemailer; halaman `/masuk` dan `/masuk/tautan`; penjaga rute; pembersihan terjadwal.
-- **Selesai bila:** semua skenario 11.1 punya tes (kedaluwarsa, 5 tebakan, sekali pakai, kode dan tautan serentak, kode dari peramban lain ditolak, batas laju, `peek-link`, tantangan lama tetap berlaku); Playwright lulus untuk kedua jalur; email tiba di setidaknya tiga penyedia berbeda.
+- [x] `login_challenges`, `sessions`, `rate_limits`; endpoint `start`, `verify-code`, `peek-link`, `verify-link`, `logout`, `me`, `sessions`. *(migrasi 001 dan 002 lulus di Postgres 16 lokal; API belum diuji)*
+- [x] Email masuk (id/en) lewat Nodemailer; halaman `/masuk` dan `/masuk/tautan`; penjaga rute; pembersihan terjadwal. *(halaman `/masuk`, `/masuk/tautan`, penjaga rute, cleanup ada; belum diuji)*
+- [ ] **Selesai bila:** semua skenario 11.1 punya tes (kedaluwarsa, 5 tebakan, sekali pakai, kode dan tautan serentak, kode dari peramban lain ditolak, batas laju, `peek-link`, tantangan lama tetap berlaku); Playwright lulus untuk kedua jalur; email tiba di setidaknya tiga penyedia berbeda. *(tes ditulis, belum jalan; Playwright memakai API tiruan; email di tiga penyedia belum)*
 
 ### Fase 2: Papan inti (2 sampai 3 minggu)
 

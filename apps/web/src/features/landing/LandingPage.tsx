@@ -1,3 +1,5 @@
+import { Link } from 'react-router';
+import { buttonStyles } from '@/ui/Button';
 import { getMessages } from '@/i18n';
 
 export function LandingPage() {
@@ -10,6 +12,11 @@ export function LandingPage() {
         <p className="mt-6 inline-block rounded-btn bg-brand px-4 py-2 text-sm font-medium text-ink">
           {t.landing.soon}
         </p>
+        <div className="mt-6">
+          <Link to="/masuk" className={buttonStyles()}>
+            {t.auth.signIn}
+          </Link>
+        </div>
       </div>
     </main>
   );

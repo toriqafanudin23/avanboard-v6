@@ -25,10 +25,10 @@ export class FakeMailer implements Mailer {
   }
 }
 
-export function testApp(overrides: Record<string, string | undefined> = {}) {
+export function testApp(overrides: Record<string, string | undefined> = {}, now?: () => Date) {
   const env = testEnv(overrides);
   const db: Db = createDb(env);
   const mailer = new FakeMailer();
   const logger = createLogger(env);
-  return { app: createApp({ env, db, mailer, logger }), db, mailer, env };
+  return { app: createApp({ env, db, mailer, logger, now }), db, mailer, env };
 }
