@@ -14,7 +14,7 @@
   "dependencies": {
     "@avanboard/shared": "0.0.0",
     "express": "5.1.0",
-    "helmet": "8.1.0",
+    "helmet": "8.3.0",
     "kysely": "0.28.8",
     "node-pg-migrate": "8.0.3",
     "nodemailer": "7.0.10",
